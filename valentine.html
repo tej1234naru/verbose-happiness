@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>For You 💙</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #1c2541, #0b132b);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: white;
+      overflow: hidden;
+    }
+
+    /* FLOATING HEARTS */
+    .bg-heart {
+      position: fixed;
+      bottom: -40px;
+      font-size: 22px;
+      opacity: 0.6;
+      animation: floatUp linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      from {
+        transform: translateY(0) scale(1);
+        opacity: 0.8;
+      }
+      to {
+        transform: translateY(-110vh) scale(1.4);
+        opacity: 0;
+      }
+    }
+
+    .card {
+      background: white;
+      color: #1c2541;
+      padding: 28px;
+      border-radius: 18px;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+      animation: slideUp 0.6s ease;
+      position: relative;
+      z-index: 10;
+    }
+
+    h2 { margin-top: 0; }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 14px;
+      background: #5bc0be;
+      color: #0b132b;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    button:hover { transform: scale(1.04); }
+
+    .hidden { display: none; }
+
+    .attempt {
+      font-size: 14px;
+      opacity: 0.7;
+      margin-top: 8px;
+    }
+
+    .heart {
+      font-size: 90px;
+      animation: heartbeat 1.2s infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 50%, 100% { transform: scale(1); }
+      25%, 75% { transform: scale(1.25); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      animation: fall 3s linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* NO BUTTON */
+    #noBtn {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background Music -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/10/30/audio_6b6f6e1d9f.mp3" />
+</audio>
+
+<!-- QUIZ -->
+<div class="card" id="quiz">
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <div class="attempt" id="attempt"></div>
+</div>
+
+<!-- HEART -->
+<div class="card hidden" id="heartScreen">
+  <div class="heart">💙</div>
+  <h2>You passed 🥹</h2>
+</div>
+
+<!-- VALENTINE -->
+<div class="card hidden" id="valentine">
+  <h2>Will you be my Valentine, <span id="name">Sister</span>? 💌</h2>
+  <button onclick="yes()">Yes 💙</button>
+  <button id="noBtn">No 🙅‍♀️</button>
+</div>
+
+<!-- FINAL -->
+<div class="card hidden" id="final">
+  <h2>YAYYYY 🎉💙</h2>
+  <p id="finalMessage"></p>
+</div>
+
+<script>
+  /* ❤️ PERSONALIZE HERE */
+  const sisterName = "Yasaswi";
+
+  const endingMessage = `
+    Dear ${sisterName} 🫶<br><br>
+    I know I am not quite the best sister,<br>
+    but you loved me anyway.<br><br>
+
+    You knew my moods more than I knew myself.<br>
+    You were never just my sister —<br>
+    you were the mother who looked after me after Amma.<br><br>
+
+    Thank you for loving me despite my chaos and cracks.<br><br>
+
+    <b>I LOVE YOU AKKA 💙</b>
+  `;
+
+  document.getElementById('name').textContent = sisterName;
+  document.getElementById('finalMessage').innerHTML = endingMessage;
+
+  const music = document.getElementById('music');
+
+  const questions = [
+    { q: "Who is the best sibling?", options: ["You 🫶", "Me 😅"], correct: 0 },
+    { q: "Who is always right?", options: ["You 😌", "Me 🙃"], correct: 0 },
+    { q: "Who secretly runs the house?", options: ["You 😎", "Mom 👀"], correct: 0 },
+    { q: "Are we stuck together forever?", options: ["Yes 💙", "No 😤"], correct: 0 }
+  ];
+
+  let current = 0;
+  let attempts = 0;
+
+  const questionEl = document.getElementById('question');
+  const optionsEl = document.getElementById('options');
+  const attemptEl = document.getElementById('attempt');
+
+  function loadQuestion() {
+    attempts = 0;
+    questionEl.textContent = questions[current].q;
+    optionsEl.innerHTML = '';
+    attemptEl.textContent = '';
+
+    questions[current].options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.onclick = () => checkAnswer(i);
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(choice) {
+    music.play().catch(() => {});
+    attempts++;
+
+    if (choice === questions[current].correct) {
+      current++;
+      if (current < questions.length) {
+        loadQuestion();
+      } else {
+        quiz.classList.add('hidden');
+        heartScreen.classList.remove('hidden');
+        setTimeout(() => {
+          heartScreen.classList.add('hidden');
+          valentine.classList.remove('hidden');
+        }, 2000);
+      }
+    } else {
+      attemptEl.textContent = `Attempt ${attempts} — try again 😄`;
+    }
+  }
+
+  function yes() {
+    valentine.classList.add('hidden');
+    final.classList.remove('hidden');
+    launchConfetti();
+  }
+
+  function invalidChoice() {
+    alert("❌ Invalid choice 😌");
+  }
+
+  /* NO BUTTON RUN AWAY */
+  const noBtn = document.getElementById('noBtn');
+  function moveNo() {
+    const x = Math.random() * 260 - 130;
+    const y = Math.random() * 180 - 90;
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  noBtn.addEventListener('mouseover', moveNo);
+  noBtn.addEventListener('touchstart', moveNo);
+  noBtn.addEventListener('click', invalidChoice);
+
+  /* CONFETTI */
+  function launchConfetti() {
+    for (let i = 0; i < 80; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.backgroundColor = `hsl(${Math.random()*360},100%,60%)`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }
+  }
+
+  /* FLOATING HEARTS */
+  function spawnHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'bg-heart';
+    heart.textContent = '💙';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.fontSize = Math.random() * 20 + 16 + 'px';
+    heart.style.animationDuration = Math.random() * 6 + 6 + 's';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 12000);
+  }
+
+  setInterval(spawnHeart, 800);
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
